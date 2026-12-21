@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 반 비밀 상장 제비뽑기</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS (xlsx) for Excel Download -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['"Jua"', 'sans-serif'],
+                        'sans': ['"Noto Sans KR"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #fdf2f8 100%);
+            min-height: 100vh;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .certificate-card {
+            background: #fffdf7;
+            border: 8px solid #f59e0b;
+            outline: 3px dashed #fbbf24;
+            outline-offset: -14px;
+            box-shadow: 0 12px 30px rgba(245, 158, 11, 0.16);
+            position: relative;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            60% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-14">
+
+    <!-- ================= 상단 헤더 ================= -->
+    <header class="bg-white/85 backdrop-blur-md border-b border-amber-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-shield-heart text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-display text-xl sm:text-3xl text-slate-800 tracking-wide leading-none">
+                        우리 반 비밀 상장 제비뽑기
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium hidden sm:block mt-0.5">
+                        내가 뽑은 친구와 상장 내용은 나와 선생님만 볼 수 있어요!
+                    </p>
+                </div>
+            </div>
+
+            <!-- [학생 모드] / [교사 모드] 전환 버튼 -->
+            <div class="bg-slate-100 p-1 rounded-2xl flex items-center gap-1 border border-slate-200 shrink-0">
+                <button id="navStudentBtn" onclick="switchToStudentMode()" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-lock"></i>
+                    <span>학생 모드</span>
+                </button>
+                <button id="navTeacherBtn" onclick="requestTeacherMode()" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>교사 모드</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 토스트 알림 컨테이너 -->
+    <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-max max-w-[92vw]"></div>
+
+    <!-- ================= 학생 모드 화면 ================= -->
+    <main id="studentModeView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+
+        <!-- 1. 학생 잠금/로그인 화면 (초기 화면) -->
+        <section id="studentLockScreen" class="max-w-md mx-auto mt-6 sm:mt-12 bg-white rounded-3xl shadow-xl border border-indigo-100 overflow-hidden animate-pop">
+            <div class="bg-gradient-to-r from-indigo-400 via-sky-400 to-teal-400 px-6 py-6 text-white text-center">
+                <div class="w-16 h-16 bg-white/25 backdrop-blur-sm rounded-3xl flex items-center justify-center mx-auto mb-3 shadow-inner">
+                    <i class="fa-solid fa-lock text-3xl"></i>
+                </div>
+                <h2 class="font-display text-3xl tracking-wide">나만의 비밀 입장</h2>
+                <p class="text-xs sm:text-sm text-white/90 mt-1">
+                    내 이름을 고르고 4자리 PIN 번호를 입력해 입장하세요.
+                </p>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div>
+                    <label for="loginStudentSelect" class="block text-sm font-bold text-slate-700 mb-2">
+                        <i class="fa-regular fa-face-smile text-sky-500 mr-1"></i> 내 이름 선택
+                    </label>
+                    <select id="loginStudentSelect" onchange="updatePinHint()" class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 bg-sky-50/40 focus:border-indigo-500 focus:bg-white focus:outline-none text-base font-bold text-slate-700 transition cursor-pointer">
+                        <option value="">-- 내 이름 선택하기 --</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="loginPinInput" class="block text-sm font-bold text-slate-700 mb-2">
+                        <i class="fa-solid fa-key text-amber-500 mr-1"></i> 개인 4자리 PIN 번호
+                    </label>
+                    <input type="password" id="loginPinInput" maxlength="4" inputmode="numeric" placeholder="숫자 4자리 (예: 0712)" onkeydown="if(event.key==='Enter') handleStudentLogin()" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center text-2xl font-bold tracking-[0.5em] text-slate-800 transition">
+                    <p id="pinStatusHint" class="text-xs text-slate-500 mt-2 text-center font-medium">
+                        처음 입장하는 친구는 원하는 숫자 4자리를 설정하세요!
+                    </p>
+                </div>
+
+                <button onclick="handleStudentLogin()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-600 hover:to-sky-600 active:scale-[0.98] text-white font-display text-2xl tracking-wide shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-door-open"></i>
+                    <span>비밀 입장하기</span>
+                </button>
+
+                <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3 text-xs text-amber-800 flex items-start gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-500 mt-0.5"></i>
+                    <p class="leading-relaxed">
+                        다른 친구가 뽑은 결과나 작성한 상장은 절대 보이지 않아요. 공용 태블릿에서는 볼일을 마친 뒤 꼭 <strong>[다음 친구에게 넘기기]</strong>를 눌러주세요!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 학생 활동 화면 (로그인 후 보이는 좌/우 분할 레이아웃) -->
+        <section id="studentWorkspace" class="hidden space-y-5">
+            <!-- 상단 환영 바 & 다음 친구에게 넘기기 -->
+            <div class="bg-white rounded-3xl px-5 py-3.5 shadow-sm border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-display text-xl">
+                        <i class="fa-solid fa-user-check"></i>
+                    </span>
+                    <div>
+                        <p class="text-sm sm:text-base font-bold text-slate-800">
+                            반가워요, <span id="currentStudentName" class="text-indigo-600 font-display text-xl"></span> 친구!
+                        </p>
+                        <p class="text-[11px] text-slate-500">이 화면은 본인 PIN 번호로 보호되고 있습니다.</p>
+                    </div>
+                </div>
+                <button onclick="logoutAndPass()" class="px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>확인 완료 / 다음 친구에게 넘기기</span>
+                </button>
+            </div>
+
+            <!-- PC/태블릿 좌우 분할 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- 왼쪽 패널: 제비뽑기 / 본인 결과 확인 -->
+                <div class="lg:col-span-5 bg-white rounded-3xl shadow-lg border border-sky-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-sky-400 to-indigo-400 px-6 py-4 text-white flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-shuffle text-xl"></i>
+                            <h2 class="font-display text-2xl tracking-wide">1단계. 비밀 제비뽑기</h2>
+                        </div>
+                        <span class="bg-white/25 px-3 py-1 rounded-full text-xs font-bold">
+                            남은 제비: <span id="remainingCountBadge">16</span>명
+                        </span>
+                    </div>
+
+                    <div class="p-6 space-y-5">
+                        <!-- 룰렛 / 결과 박스 -->
+                        <div class="relative rounded-3xl bg-gradient-to-b from-slate-50 to-sky-50 border-2 border-dashed border-sky-200 p-6 text-center min-h-[210px] flex flex-col items-center justify-center">
+                            <span id="drawStatusBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-500 shadow-sm mb-3">
+                                준비 완료!
+                            </span>
+                            <div id="rouletteDisplay" class="font-display text-5xl sm:text-6xl text-slate-300 tracking-wider my-1 select-none">
+                                ? ? ?
+                            </div>
+                            <p id="drawResultMessage" class="text-sm font-medium text-slate-500 mt-3">
+                                아래 버튼을 눌러 상장을 줄 친구를 뽑아보세요!
+                            </p>
+                        </div>
+
+                        <button id="drawBtn" onclick="startLottery()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 active:scale-[0.98] text-white font-display text-2xl tracking-wide shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span id="drawBtnText">제비 뽑기 시작!</span>
+                        </button>
+
+                        <div class="bg-sky-50 rounded-2xl p-3.5 text-xs text-sky-800 space-y-1">
+                            <p class="font-bold"><i class="fa-solid fa-circle-check text-sky-500 mr-1"></i>스마트 중복 방지 안내</p>
+                            <p class="leading-relaxed">자기 자신과 이미 다른 친구에게 뽑힌 사람은 자동으로 제외됩니다. 뽑힌 친구 이름은 오른쪽 상장 작성 화면에 자동으로 입력돼요!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 오른쪽 패널: 자체 상장 작성 및 실시간 미리보기 -->
+                <div class="lg:col-span-7 bg-white rounded-3xl shadow-lg border border-amber-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-amber-400 to-orange-400 px-6 py-4 text-white flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-pen-fancy text-xl"></i>
+                            <h2 class="font-display text-2xl tracking-wide">2단계. 나만의 상장 작성</h2>
+                        </div>
+                        <span id="awardSavedBadge" class="bg-white/25 px-3 py-1 rounded-full text-xs font-bold">
+                            작성 대기 중
+                        </span>
+                    </div>
+
+                    <div id="awardFormDisabledNotice" class="p-8 text-center text-slate-400 space-y-2">
+                        <i class="fa-solid fa-arrow-left text-3xl text-sky-300 hidden lg:inline-block mb-1"></i>
+                        <i class="fa-solid fa-arrow-up text-3xl text-sky-300 lg:hidden mb-1"></i>
+                        <p class="font-bold text-slate-600">먼저 왼쪽에서 친구를 제비뽑기 해주세요!</p>
+                        <p class="text-xs">뽑기가 끝나면 이곳에 상장 작성 화면이 열립니다.</p>
+                    </div>
+
+                    <div id="awardFormContainer" class="hidden p-6 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1.5">보내는 친구 (나)</label>
+                                <input type="text" id="awardSender" readonly class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-sm font-bold text-slate-600 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1.5 flex items-center justify-between">
+                                    <span>받는 친구 (뽑힌 친구)</span>
+                                    <span class="text-[10px] bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full font-bold">자동 연동</span>
+                                </label>
+                                <input type="text" id="awardReceiver" readonly class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 bg-sky-50 text-sm font-bold text-sky-800 cursor-not-allowed">
+                            </div>
+                        </div>
+
+                        <!-- 상 이름 -->
+                        <div>
+                            <label for="awardTitle" class="block text-xs font-bold text-slate-600 mb-1.5">
+                                상의 이름 <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="awardTitle" oninput="handleAwardInput()" placeholder="예) 최고의 웃음상, 반짝반짝 배려상, 든든한 해결사상" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-amber-400 focus:outline-none text-sm font-semibold transition">
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <span class="text-[11px] text-slate-400 self-center mr-1">추천:</span>
+                                <button type="button" onclick="setQuickTitle('최고의 웃음상')" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition">최고의 웃음상</button>
+                                <button type="button" onclick="setQuickTitle('반짝반짝 배려상')" class="text-[11px] px-2.5 py-1 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 transition">반짝반짝 배려상</button>
+                                <button type="button" onclick="setQuickTitle('든든한 친구상')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">든든한 친구상</button>
+                                <button type="button" onclick="setQuickTitle('열정 만점 노력상')" class="text-[11px] px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">열정 만점 노력상</button>
+                                <button type="button" onclick="setQuickTitle('따뜻한 마음상')" class="text-[11px] px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition">따뜻한 마음상</button>
+                            </div>
+                        </div>
+
+                        <!-- 상 내용 -->
+                        <div>
+                            <label for="awardContent" class="block text-xs font-bold text-slate-600 mb-1.5">
+                                상장 내용 (칭찬과 응원 메시지) <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="awardContent" rows="3" oninput="handleAwardInput()" placeholder="위 친구는 평소 밝은 미소로 우리 반을 행복하게 해주고 친구를 잘 도와주었기에 이 상장을 드립니다." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-amber-400 focus:outline-none text-sm leading-relaxed transition resize-none"></textarea>
+                        </div>
+
+                        <!-- 실시간 상장 미리보기 카드 -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-slate-500"><i class="fa-regular fa-eye mr-1"></i>실시간 상장 미리보기</span>
+                                <span id="autoSaveText" class="text-[11px] text-emerald-600 font-semibold"></span>
+                            </div>
+                            <div class="certificate-card rounded-2xl p-6 sm:p-7 text-center">
+                                <div class="inline-block mb-2">
+                                    <span class="px-4 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold tracking-widest">
+                                        ✨ 친구 사랑 상장 ✨
+                                    </span>
+                                </div>
+                                <h3 id="previewTitle" class="font-display text-3xl sm:text-4xl text-amber-700 mt-1 mb-3">
+                                    상 이름을 적어주세요
+                                </h3>
+                                <p class="text-base font-bold text-slate-800 mb-3">
+                                    받는 사람 : <span id="previewReceiver" class="text-indigo-600 underline decoration-amber-300 decoration-4 underline-offset-4">OOO</span>
+                                </p>
+                                <p id="previewContent" class="text-sm text-slate-600 leading-relaxed max-w-md mx-auto whitespace-pre-line min-h-[52px]">
+                                    친구에게 전하고 싶은 칭찬과 응원의 메시지를 작성하면 이곳에 예쁘게 나타납니다.
+                                </p>
+                                <div class="mt-5 pt-3 border-t border-amber-200/70 flex items-center justify-between text-xs font-semibold text-slate-600">
+                                    <span id="previewCertDate"></span>
+                                    <span>주는 친구 : <strong id="previewSender" class="text-slate-800">OOO</strong> 드림 <i class="fa-solid fa-stamp text-rose-500 ml-1"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="saveMyAward()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-display text-xl tracking-wide shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>선생님께 상장 제출하기</span>
+                            </button>
+                            <button onclick="logoutAndPass()" class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock"></i>
+                                <span>잠그고 넘기기</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= 교사 모드 화면 ================= -->
+    <main id="teacherModeView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+        <!-- 교사 대시보드 상단 요약 & 액션 바 -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border border-indigo-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">교사 전용</span>
+                    <h2 class="font-display text-3xl text-slate-800">전체 매칭 및 상장 관리</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    전체 학생의 제비뽑기 결과와 작성된 상장 내용을 한눈에 확인하고 엑셀(.xlsx)로 다운로드하세요.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="downloadExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel text-base"></i>
+                    <span>엑셀(.xlsx) 다운로드</span>
+                </button>
+                <button onclick="openTeacherSettingsModal()" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>명단 / 비밀번호 설정</span>
+                </button>
+                <button onclick="openResetConfirmModal()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>제비뽑기 초기화</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 통계 카드 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <p class="text-xs font-bold text-slate-400">전체 학생 수</p>
+                <p class="font-display text-3xl text-slate-800 mt-1"><span id="statTotalStudents">16</span>명</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
+                <p class="text-xs font-bold text-sky-500">제비뽑기 완료</p>
+                <p class="font-display text-3xl text-sky-600 mt-1"><span id="statDrawnCount">0</span>명</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-100">
+                <p class="text-xs font-bold text-amber-500">상장 제출 완료</p>
+                <p class="font-display text-3xl text-amber-600 mt-1"><span id="statSubmittedCount">0</span>장</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-100">
+                <p class="text-xs font-bold text-emerald-500">미완료 학생</p>
+                <p class="font-display text-3xl text-emerald-600 mt-1"><span id="statPendingCount">16</span>명</p>
+            </div>
+        </div>
+
+        <!-- 전체 매칭 & 상장 내용 테이블 -->
+        <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-display text-xl text-slate-800"><i class="fa-solid fa-table-list text-indigo-500 mr-2"></i>학생별 매칭 및 상장 현황</h3>
+                <span class="text-xs text-slate-500 font-medium">학생 이름 순 정렬</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[780px]">
+                    <thead>
+                        <tr class="bg-slate-100/80 text-slate-600 text-xs font-bold border-b border-slate-200">
+                            <th class="px-4 py-3 w-24">보내는 친구</th>
+                            <th class="px-4 py-3 w-24">받는 친구</th>
+                            <th class="px-4 py-3 w-40">상의 이름</th>
+                            <th class="px-4 py-3">상장 내용</th>
+                            <th class="px-4 py-3 w-24 text-center">작성 상태</th>
+                            <th class="px-4 py-3 w-36 text-center">제출 일시</th>
+                            <th class="px-4 py-3 w-20 text-center">PIN 관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- JS로 렌더링 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= 모달 1: 교사 비밀번호 입력 ================= -->
+    <div id="teacherAuthModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden animate-pop">
+            <div class="bg-slate-800 px-6 py-4 text-white flex items-center justify-between">
+                <h3 class="font-display text-xl"><i class="fa-solid fa-lock mr-2 text-amber-400"></i>교사 모드 인증</h3>
+                <button onclick="closeTeacherAuthModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-500">
+                    선생님 비밀번호를 입력해 주세요.
+                </p>
+                <input type="password" id="teacherPasswordInput" onkeydown="if(event.key==='Enter') verifyTeacherPassword()" placeholder="비밀번호를 입력하세요" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center text-xl font-bold tracking-widest">
+                <div class="flex gap-2">
+                    <button onclick="closeTeacherAuthModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
+                    <button onclick="verifyTeacherPassword()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">확인</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달 2: 교사 명단 및 비밀번호 설정 ================= -->
+    <div id="teacherSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden animate-pop">
+            <div class="bg-indigo-600 px-6 py-4 text-white flex items-center justify-between">
+                <h3 class="font-display text-2xl"><i class="fa-solid fa-users-gear mr-2"></i>명단 및 비밀번호 설정</h3>
+                <button onclick="closeTeacherSettingsModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <!-- 학생 명단 -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-sm font-bold text-slate-700">학생 명단 (쉼표 또는 줄바꿈 구분)</label>
+                        <button onclick="restoreDefaultStudents()" class="text-xs font-bold text-indigo-600 hover:underline">기본 16명 복원</button>
+                    </div>
+                    <textarea id="studentListTextarea" rows="5" class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-medium leading-relaxed"></textarea>
+                </div>
+
+                <!-- 교사 비밀번호 변경 -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">교사 모드 비밀번호 변경</label>
+                    <input type="text" id="newTeacherPasswordInput" placeholder="변경할 비밀번호 입력 (비워두면 유지)" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-bold">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeTeacherSettingsModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
+                    <button onclick="saveTeacherSettings()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">설정 저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 모달 3: 제비뽑기 초기화 확인 ================= -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden animate-pop p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="font-display text-2xl text-slate-800">전체 제비뽑기를 초기화할까요?</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    모든 제비뽑기 매칭 결과, 학생 PIN 번호, 작성된 상장 내용이 초기화됩니다. 초기화 전에 필요하시면 <strong>엑셀(.xlsx) 다운로드</strong>를 먼저 해주세요!
+                </p>
+            </div>
+            <div class="flex gap-2 justify-center pt-2">
+                <button onclick="closeResetConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">취소</button>
+                <button onclick="confirmResetAll()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold">초기화 실행</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 기본 16명 명단
+        const DEFAULT_STUDENTS = [
+            "김연재", "신은재", "신준우", "심백경", "안유현", "정건우", "조규민", "최민준",
+            "황이찬", "김소율", "김지윤", "박하윤", "손리안", "이윤솔", "조아영", "함소민"
+        ];
+
+        const STORAGE_KEY = 'secret_award_lottery_v2';
+
+        // 통합 상태 객체
+        let appState = {
+            teacherPassword: '1234',
+            students: [...DEFAULT_STUDENTS],
+            pins: {},        // { studentName: "1234" }
+            assignments: {}, // { drawerName: receiverName }
+            awards: {}       // { drawerName: { title, content, status: '임시저장'|'제출완료', updatedAt } }
+        };
+
+        let currentStudent = null;
+        let isSpinning = false;
+        let isTeacherAuthenticated = false;
+
+        // 날짜 포맷
+        function getKoreanDate() {
+            const d = new Date();
+            return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+        }
+
+        function getTimestamp() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        // 초기화
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderStudentSelect();
+            document.getElementById('previewCertDate').textContent = getKoreanDate();
+        });
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState.teacherPassword = parsed.teacherPassword || '1234';
+                    appState.students = Array.isArray(parsed.students) && parsed.students.length >= 2
+                        ? parsed.students
+                        : [...DEFAULT_STUDENTS];
+                    appState.pins = parsed.pins || {};
+                    appState.assignments = parsed.assignments || {};
+                    appState.awards = parsed.awards || {};
+                }
+            } catch (e) {
+                console.error("상태 불러오기 오류:", e);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        // 토스트 알림
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                error: 'bg-rose-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${styles[type] || styles.info} px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 animate-pop pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-bell'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2600);
+        }
+
+        // 학생 선택 드롭다운 렌더링
+        function renderStudentSelect() {
+            const select = document.getElementById('loginStudentSelect');
+            const prev = select.value;
+            select.innerHTML = '<option value="">-- 내 이름 선택하기 --</option>';
+            appState.students.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                const hasPin = Boolean(appState.pins[name]);
+                opt.textContent = hasPin ? `${name} (PIN 설정됨)` : name;
+                select.appendChild(opt);
+            });
+            if (appState.students.includes(prev)) {
+                select.value = prev;
+            }
+            updatePinHint();
+        }
+
+        function updatePinHint() {
+            const name = document.getElementById('loginStudentSelect').value;
+            const hint = document.getElementById('pinStatusHint');
+            if (!name) {
+                hint.textContent = "처음 입장하는 친구는 원하는 숫자 4자리를 설정하세요!";
+                hint.className = "text-xs text-slate-500 mt-2 text-center font-medium";
+            } else if (appState.pins[name]) {
+                hint.textContent = "이미 PIN이 설정되어 있어요. 내 4자리 PIN을 입력하세요.";
+                hint.className = "text-xs text-indigo-600 mt-2 text-center font-bold";
+            } else {
+                hint.textContent = "첫 입장이에요! 나만의 숫자 4자리 PIN을 새로 정해주세요.";
+                hint.className = "text-xs text-emerald-600 mt-2 text-center font-bold";
+            }
+        }
+
+        // 학생 로그인 (PIN 최초 설정 및 본인 확인)
+        function handleStudentLogin() {
+            const name = document.getElementById('loginStudentSelect').value;
+            const pin = document.getElementById('loginPinInput').value.trim();
+
+            if (!name) {
+                showToast("먼저 내 이름을 선택해 주세요!", "warning");
+                return;
+            }
+            if (!/^\d{4}$/.test(pin)) {
+                showToast("PIN 번호는 숫자 4자리로 입력해 주세요!", "warning");
+                return;
+            }
+
+            if (!appState.pins[name]) {
+                appState.pins[name] = pin;
+                saveState();
+                showToast(`${name} 친구의 PIN 번호가 설정되었어요!`, "success");
+            } else if (appState.pins[name] !== pin) {
+                showToast("PIN 번호가 일치하지 않아요! 다시 확인해 주세요.", "error");
+                document.getElementById('loginPinInput').value = '';
+                document.getElementById('loginPinInput').focus();
+                return;
+            }
+
+            currentStudent = name;
+            document.getElementById('loginPinInput').value = '';
+            openStudentWorkspace();
+        }
+
+        function openStudentWorkspace() {
+            document.getElementById('studentLockScreen').classList.add('hidden');
+            document.getElementById('studentWorkspace').classList.remove('hidden');
+            document.getElementById('currentStudentName').textContent = currentStudent;
+
+            updateRemainingCount();
+
+            const assignedReceiver = appState.assignments[currentStudent];
+            const display = document.getElementById('rouletteDisplay');
+            const badge = document.getElementById('drawStatusBadge');
+            const msg = document.getElementById('drawResultMessage');
+            const drawBtn = document.getElementById('drawBtn');
+            const drawBtnText = document.getElementById('drawBtnText');
+
+            if (assignedReceiver) {
+                display.textContent = assignedReceiver;
+                display.className = "font-display text-5xl sm:text-6xl text-rose-500 tracking-wider my-1 select-none";
+                badge.textContent = "내 비밀 뽑기 결과";
+                badge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-600 shadow-sm mb-3";
+                msg.innerHTML = `<strong class="text-rose-600">${escapeHtml(assignedReceiver)}</strong> 친구에게 멋진 상장을 만들어 주세요!`;
+                drawBtn.disabled = true;
+                drawBtnText.textContent = "이미 뽑기를 완료했어요";
+                openAwardForm(assignedReceiver);
+            } else {
+                display.textContent = "? ? ?";
+                display.className = "font-display text-5xl sm:text-6xl text-slate-300 tracking-wider my-1 select-none";
+                badge.textContent = "준비 완료!";
+                badge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-500 shadow-sm mb-3";
+                msg.textContent = "아래 버튼을 눌러 상장을 줄 친구를 뽑아보세요!";
+                drawBtn.disabled = false;
+                drawBtnText.textContent = "제비 뽑기 시작!";
+                document.getElementById('awardFormDisabledNotice').classList.remove('hidden');
+                document.getElementById('awardFormContainer').classList.add('hidden');
+                document.getElementById('awardSavedBadge').textContent = "작성 대기 중";
+            }
+        }
+
+        function logoutAndPass() {
+            currentStudent = null;
+            document.getElementById('studentWorkspace').classList.add('hidden');
+            document.getElementById('studentLockScreen').classList.remove('hidden');
+            document.getElementById('loginStudentSelect').value = '';
+            document.getElementById('loginPinInput').value = '';
+            renderStudentSelect();
+            showToast("화면이 안전하게 잠겼어요! 다음 친구에게 넘겨주세요.", "info");
+        }
+
+        function getRemainingReceivers() {
+            const alreadyDrawn = new Set(Object.values(appState.assignments));
+            return appState.students.filter(name => !alreadyDrawn.has(name));
+        }
+
+        function updateRemainingCount() {
+            document.getElementById('remainingCountBadge').textContent = getRemainingReceivers().length;
+        }
+
+        // 스마트 제비뽑기 (본인 제외, 중복 제외)
+        function startLottery() {
+            if (isSpinning || !currentStudent) return;
+            if (appState.assignments[currentStudent]) return;
+
+            const remaining = getRemainingReceivers();
+            const candidates = remaining.filter(name => name !== currentStudent);
+
+            if (candidates.length === 0) {
+                if (remaining.length === 1 && remaining[0] === currentStudent) {
+                    showToast("남은 제비가 자기 자신뿐이에요! 선생님께 말씀드려 주세요.", "warning");
+                } else {
+                    showToast("남은 제비가 없습니다. 선생님께 초기화를 요청해 주세요.", "info");
+                }
+                return;
+            }
+
+            isSpinning = true;
+            const drawBtn = document.getElementById('drawBtn');
+            const display = document.getElementById('rouletteDisplay');
+            const badge = document.getElementById('drawStatusBadge');
+            const msg = document.getElementById('drawResultMessage');
+
+            drawBtn.disabled = true;
+            badge.textContent = "두근두근 뽑는 중...";
+            badge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 shadow-sm mb-3 animate-pulse";
+            display.className = "font-display text-5xl sm:text-6xl text-indigo-500 tracking-wider my-1 select-none";
+            msg.textContent = "누가 뽑힐까요? 기대해 보세요!";
+
+            let ticks = 0;
+            const timer = setInterval(() => {
+                const rand = candidates[Math.floor(Math.random() * candidates.length)];
+                display.textContent = rand;
+                ticks++;
+                if (ticks >= 22) {
+                    clearInterval(timer);
+                    const winner = candidates[Math.floor(Math.random() * candidates.length)];
+                    finishLottery(winner);
+                }
+            }, 80);
+        }
+
+        function finishLottery(winner) {
+            isSpinning = false;
+            appState.assignments[currentStudent] = winner;
+            saveState();
+
+            const display = document.getElementById('rouletteDisplay');
+            const badge = document.getElementById('drawStatusBadge');
+            const msg = document.getElementById('drawResultMessage');
+
+            display.textContent = winner;
+            display.className = "font-display text-5xl sm:text-6xl text-rose-500 tracking-wider my-1 select-none animate-pop";
+            badge.textContent = "축하합니다! 뽑기 완료";
+            badge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-600 shadow-sm mb-3";
+            msg.innerHTML = `<strong class="text-rose-600 text-base">${escapeHtml(winner)}</strong> 친구가 뽑혔어요! 오른쪽에서 상장을 작성해 주세요.`;
+            document.getElementById('drawBtnText').textContent = "이미 뽑기를 완료했어요";
+
+            updateRemainingCount();
+            openAwardForm(winner);
+            fireConfetti();
+            showToast(`${winner} 친구가 뽑혔어요! 상장을 작성해 볼까요?`, "success");
+        }
+
+        function fireConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 85,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: ['#f59e0b', '#38bdf8', '#f472b6', '#34d399', '#818cf8']
+                });
+            }
+        }
+
+        // 상장 작성 폼 열기
+        function openAwardForm(receiver) {
+            document.getElementById('awardFormDisabledNotice').classList.add('hidden');
+            document.getElementById('awardFormContainer').classList.remove('hidden');
+
+            document.getElementById('awardSender').value = currentStudent;
+            document.getElementById('awardReceiver').value = receiver;
+
+            const saved = appState.awards[currentStudent];
+            document.getElementById('awardTitle').value = saved ? saved.title : '';
+            document.getElementById('awardContent').value = saved ? saved.content : '';
+
+            const savedBadge = document.getElementById('awardSavedBadge');
+            if (saved && saved.status === '제출완료') {
+                savedBadge.textContent = "제출 완료됨 (수정 가능)";
+            } else if (saved) {
+                savedBadge.textContent = "임시 저장됨";
+            } else {
+                savedBadge.textContent = "작성 중";
+            }
+
+            updateAwardPreview();
+        }
+
+        function setQuickTitle(title) {
+            document.getElementById('awardTitle').value = title;
+            handleAwardInput();
+        }
+
+        // 입력 시 실시간 미리보기 + localStorage 자동 임시 저장
+        function handleAwardInput() {
+            updateAwardPreview();
+            if (!currentStudent || !appState.assignments[currentStudent]) return;
+
+            const title = document.getElementById('awardTitle').value;
+            const content = document.getElementById('awardContent').value;
+            const prevStatus = appState.awards[currentStudent]?.status;
+
+            appState.awards[currentStudent] = {
+                title,
+                content,
+                status: prevStatus === '제출완료' ? '제출완료' : '임시저장',
+                updatedAt: getTimestamp()
+            };
+            saveState();
+
+            const autoText = document.getElementById('autoSaveText');
+            autoText.textContent = "자동 저장됨";
+            setTimeout(() => {
+                if (autoText.textContent === "자동 저장됨") autoText.textContent = "";
+            }, 1500);
+        }
+
+        function updateAwardPreview() {
+            const sender = document.getElementById('awardSender').value.trim();
+            const receiver = document.getElementById('awardReceiver').value.trim();
+            const title = document.getElementById('awardTitle').value.trim();
+            const content = document.getElementById('awardContent').value.trim();
+
+            document.getElementById('previewSender').textContent = sender || 'OOO';
+            document.getElementById('previewReceiver').textContent = receiver || 'OOO';
+            document.getElementById('previewTitle').textContent = title || '상 이름을 적어주세요';
+            document.getElementById('previewContent').textContent = content || '친구에게 전하고 싶은 칭찬과 응원의 메시지를 작성하면 이곳에 예쁘게 나타납니다.';
+        }
+
+        // 상장 최종 제출
+        function saveMyAward() {
+            if (!currentStudent || !appState.assignments[currentStudent]) return;
+
+            const title = document.getElementById('awardTitle').value.trim();
+            const content = document.getElementById('awardContent').value.trim();
+
+            if (!title) {
+                showToast("상의 이름을 멋지게 지어주세요!", "warning");
+                document.getElementById('awardTitle').focus();
+                return;
+            }
+            if (!content) {
+                showToast("상장 내용을 따뜻하게 작성해 주세요!", "warning");
+                document.getElementById('awardContent').focus();
+                return;
+            }
+
+            appState.awards[currentStudent] = {
+                title,
+                content,
+                status: '제출완료',
+                updatedAt: getTimestamp()
+            };
+            saveState();
+
+            document.getElementById('awardSavedBadge').textContent = "제출 완료됨 (수정 가능)";
+            fireConfetti();
+            showToast("상장이 선생님께 안전하게 제출되었어요!", "success");
+        }
+
+        // ================= 모드 전환 & 교사 인증 =================
+        function switchToStudentMode() {
+            isTeacherAuthenticated = false;
+            document.getElementById('teacherModeView').classList.add('hidden');
+            document.getElementById('studentModeView').classList.remove('hidden');
+
+            document.getElementById('navStudentBtn').className = "px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition flex items-center gap-1.5";
+            document.getElementById('navTeacherBtn').className = "px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5";
+
+            renderStudentSelect();
+        }
+
+        function requestTeacherMode() {
+            if (isTeacherAuthenticated) {
+                openTeacherMode();
+                return;
+            }
+            document.getElementById('teacherPasswordInput').value = '';
+            document.getElementById('teacherAuthModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('teacherPasswordInput').focus(), 100);
+        }
+
+        function closeTeacherAuthModal() {
+            document.getElementById('teacherAuthModal').classList.add('hidden');
+        }
+
+        function verifyTeacherPassword() {
+            const input = document.getElementById('teacherPasswordInput').value;
+            if (input === appState.teacherPassword) {
+                isTeacherAuthenticated = true;
+                closeTeacherAuthModal();
+                openTeacherMode();
+                showToast("교사 모드로 입장했습니다.", "success");
+            } else {
+                showToast("비밀번호가 올바르지 않습니다.", "error");
+            }
+        }
+
+        function openTeacherMode() {
+            document.getElementById('studentModeView').classList.add('hidden');
+            document.getElementById('teacherModeView').classList.remove('hidden');
+
+            document.getElementById('navTeacherBtn').className = "px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition flex items-center gap-1.5";
+            document.getElementById('navStudentBtn').className = "px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5";
+
+            renderTeacherDashboard();
+        }
+
+        function renderTeacherDashboard() {
+            const total = appState.students.length;
+            const drawnCount = Object.keys(appState.assignments).filter(s => appState.students.includes(s)).length;
+            const submittedCount = appState.students.filter(s => appState.awards[s]?.status === '제출완료').length;
+
+            document.getElementById('statTotalStudents').textContent = total;
+            document.getElementById('statDrawnCount').textContent = drawnCount;
+            document.getElementById('statSubmittedCount').textContent = submittedCount;
+            document.getElementById('statPendingCount').textContent = Math.max(0, total - submittedCount);
+
+            const tbody = document.getElementById('teacherTableBody');
+            tbody.innerHTML = appState.students.map(student => {
+                const receiver = appState.assignments[student] || '';
+                const award = appState.awards[student];
+                const title = award?.title || '';
+                const content = award?.content || '';
+                const status = award?.status || (receiver ? '뽑기완료(미작성)' : '대기중');
+                const updatedAt = award?.updatedAt || '-';
+                const hasPin = Boolean(appState.pins[student]);
+
+                const statusBadgeClass = status === '제출완료'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : status === '임시저장'
+                        ? 'bg-amber-100 text-amber-700'
+                        : status === '뽑기완료(미작성)'
+                            ? 'bg-sky-100 text-sky-700'
+                            : 'bg-slate-100 text-slate-500';
+
+                return `
+                    <tr class="hover:bg-indigo-50/30 transition">
+                        <td class="px-4 py-3 font-bold text-slate-800">${escapeHtml(student)}</td>
+                        <td class="px-4 py-3 font-bold text-indigo-600">${receiver ? escapeHtml(receiver) : '<span class="text-slate-300 font-normal">-</span>'}</td>
+                        <td class="px-4 py-3 font-semibold text-amber-700">${title ? escapeHtml(title) : '<span class="text-slate-300 font-normal">-</span>'}</td>
+                        <td class="px-4 py-3 text-xs text-slate-600 leading-relaxed whitespace-pre-line">${content ? escapeHtml(content) : '<span class="text-slate-300">-</span>'}</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${statusBadgeClass}">${status}</span>
+                        </td>
+                        <td class="px-4 py-3 text-center text-xs text-slate-500">${updatedAt}</td>
+                        <td class="px-4 py-3 text-center">
+                            ${hasPin
+                                ? `<button onclick="resetStudentPin('${escapeAttr(student)}')" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold transition" title="PIN 초기화">초기화</button>`
+                                : `<span class="text-[11px] text-slate-300">미설정</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function resetStudentPin(studentName) {
+            delete appState.pins[studentName];
+            saveState();
+            renderTeacherDashboard();
+            showToast(`${studentName} 학생의 PIN 번호가 초기화되었습니다.`, "info");
+        }
+
+        // ================= 엑셀(.xlsx) 다운로드 (SheetJS) =================
+        function downloadExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast("엑셀 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.", "error");
+                return;
+            }
+
+            const rows = appState.students.map(student => {
+                const receiver = appState.assignments[student] || '';
+                const award = appState.awards[student];
+                const status = award?.status || (receiver ? '뽑기완료(미작성)' : '대기중');
+                return {
+                    '작성자(보내는 친구)': student,
+                    '받는 친구': receiver,
+                    '상의 이름': award?.title || '',
+                    '상장 내용': award?.content || '',
+                    '작성 상태': status,
+                    '제출 일시': award?.updatedAt || ''
+                };
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            // 열 너비 자동 조정
+            worksheet['!cols'] = [
+                { wch: 18 }, // 작성자
+                { wch: 14 }, // 받는 친구
+                { wch: 24 }, // 상의 이름
+                { wch: 52 }, // 상장 내용
+                { wch: 16 }, // 작성 상태
+                { wch: 18 }  // 제출 일시
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, '상장모음');
+
+            const today = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(workbook, `우리반_비밀상장_모음_${today}.xlsx`);
+            showToast("엑셀(.xlsx) 파일이 다운로드되었습니다!", "success");
+        }
+
+        // ================= 교사 설정 모달 =================
+        function openTeacherSettingsModal() {
+            document.getElementById('studentListTextarea').value = appState.students.join(', ');
+            document.getElementById('newTeacherPasswordInput').value = '';
+            document.getElementById('teacherSettingsModal').classList.remove('hidden');
+        }
+
+        function closeTeacherSettingsModal() {
+            document.getElementById('teacherSettingsModal').classList.add('hidden');
+        }
+
+        function restoreDefaultStudents() {
+            document.getElementById('studentListTextarea').value = DEFAULT_STUDENTS.join(', ');
+            showToast("기본 16명 명단이 입력되었습니다. [설정 저장]을 눌러 적용하세요.", "info");
+        }
+
+        function saveTeacherSettings() {
+            const rawList = document.getElementById('studentListTextarea').value;
+            const parsed = [...new Set(rawList.split(/[\n,]+/).map(s => s.trim()).filter(Boolean))];
+            if (parsed.length < 2) {
+                showToast("최소 2명 이상의 학생이 필요합니다.", "warning");
+                return;
+            }
+            appState.students = parsed;
+
+            const newPw = document.getElementById('newTeacherPasswordInput').value.trim();
+            if (newPw) {
+                appState.teacherPassword = newPw;
+            }
+
+            saveState();
+            renderTeacherDashboard();
+            renderStudentSelect();
+            closeTeacherSettingsModal();
+            showToast("명단 및 설정이 저장되었습니다!", "success");
+        }
+
+        // ================= 초기화 확인 모달 =================
+        function openResetConfirmModal() {
+            document.getElementById('resetModal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('resetModal').classList.add('hidden');
+        }
+
+        function confirmResetAll() {
+            appState.pins = {};
+            appState.assignments = {};
+            appState.awards = {};
+            currentStudent = null;
+            saveState();
+            renderTeacherDashboard();
+            renderStudentSelect();
+            closeResetConfirmModal();
+            showToast("전체 제비뽑기 및 상장 데이터가 초기화되었습니다.", "success");
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+</html>

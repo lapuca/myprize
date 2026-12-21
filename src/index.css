@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Jua", sans-serif;
+  --font-sans: "Noto Sans KR", sans-serif;
+}
+
+@layer base {
+  body {
+    background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #fdf2f8 100%);
+    min-height: 100vh;
+    font-family: "Noto Sans KR", sans-serif;
+  }
+}
+
+.certificate-card {
+  background: #fffdf7;
+  border: 8px solid #f59e0b;
+  outline: 3px dashed #fbbf24;
+  outline-offset: -14px;
+  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.16);
+  position: relative;
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop {
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 99px;
+}

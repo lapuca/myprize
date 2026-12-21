@@ -1,0 +1,6 @@
+{
+  "name": "우리 반 비밀 상장 제비뽑기",
+  "description": "학생별 4자리 PIN으로 보호되는 중복 방지 비밀 제비뽑기 및 나만의 상장 작성, 교사 관리 및 엑셀 다운로드 앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
