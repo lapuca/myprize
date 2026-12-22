@@ -4,8 +4,6 @@ import {
   ArrowUp,
   CheckCircle2,
   Eye,
-  Lock,
-  LogOut,
   PenTool,
   Send,
   Shuffle,
@@ -26,7 +24,6 @@ interface StudentWorkspaceProps {
   currentStudent: string;
   onAssignWinner: (drawer: string, winner: string) => void;
   onSaveAward: (drawer: string, title: string, content: string, submit: boolean) => void;
-  onLogout: () => void;
   showToast: (message: string, type?: ToastType) => void;
 }
 
@@ -35,7 +32,6 @@ export function StudentWorkspace({
   currentStudent,
   onAssignWinner,
   onSaveAward,
-  onLogout,
   showToast,
 }: StudentWorkspaceProps) {
   const assignedReceiver = state.assignments[currentStudent] || '';
@@ -189,30 +185,20 @@ export function StudentWorkspace({
 
   return (
     <section className="space-y-5">
-      {/* 상단 환영 바 & 다음 친구에게 넘기기 */}
-      <div className="bg-white rounded-3xl px-5 py-3.5 shadow-sm border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
-            <UserCheck className="w-5 h-5" />
-          </span>
-          <div>
-            <p className="text-sm sm:text-base font-bold text-slate-800">
-              반가워요,{' '}
-              <span className="text-indigo-600 font-display text-xl">{currentStudent}</span> 친구!
-            </p>
-            <p className="text-[11px] text-slate-500">
-              이 화면은 본인 PIN 번호로 보호되고 있습니다.
-            </p>
-          </div>
+      {/* 상단 환영 바 */}
+      <div className="bg-white rounded-3xl px-5 py-3.5 shadow-sm border border-indigo-100 flex items-center gap-3">
+        <span className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+          <UserCheck className="w-5 h-5" />
+        </span>
+        <div>
+          <p className="text-sm sm:text-base font-bold text-slate-800">
+            반가워요,{' '}
+            <span className="text-indigo-600 font-display text-xl">{currentStudent}</span> 친구!
+          </p>
+          <p className="text-[11px] text-slate-500">
+            이 화면은 본인 PIN 번호로 보호되고 있습니다.
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>확인 완료 / 다음 친구에게 넘기기</span>
-        </button>
       </div>
 
       {/* PC/태블릿 좌우 분할 */}
@@ -417,24 +403,14 @@ export function StudentWorkspace({
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
-                <button
-                  type="button"
-                  onClick={handleSubmitAward}
-                  className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-display text-xl tracking-wide shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Send className="w-5 h-5" />
-                  <span>선생님께 상장 제출하기</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Lock className="w-4 h-4" />
-                  <span>잠그고 넘기기</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleSubmitAward}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-display text-xl tracking-wide shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Send className="w-5 h-5" />
+                <span>선생님께 상장 제출하기</span>
+              </button>
             </div>
           )}
         </div>

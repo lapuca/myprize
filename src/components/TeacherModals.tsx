@@ -85,7 +85,7 @@ export function TeacherSettingsModal({
 
   const handleRestoreDefaults = () => {
     setListText(DEFAULT_STUDENTS.join(', '));
-    showToast('기본 16명 명단이 입력되었습니다. [설정 저장]을 눌러 적용하세요.', 'info');
+    showToast('기본 출석번호(1~16)가 입력되었습니다. [설정 저장]을 눌러 적용하세요.', 'info');
   };
 
   const handleSave = () => {
@@ -124,14 +124,14 @@ export function TeacherSettingsModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-sm font-bold text-slate-700">
-                학생 명단 (쉼표 또는 줄바꿈 구분)
+                출석번호 명단 (쉼표 또는 줄바꿈 구분)
               </label>
               <button
                 type="button"
                 onClick={handleRestoreDefaults}
                 className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
               >
-                기본 16명 복원
+                기본 출석번호(1~16) 복원
               </button>
             </div>
             <textarea

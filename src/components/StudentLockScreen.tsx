@@ -117,7 +117,7 @@ export function StudentLockScreen({
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleSubmit();
             }}
-            className="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center text-2xl font-bold tracking-[0.5em] text-slate-800 transition"
+            className="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center text-2xl font-bold tracking-[0.5em] text-slate-800 placeholder:text-sm placeholder:font-medium placeholder:tracking-normal placeholder:text-slate-400 transition"
           />
           <p className={hintClass}>{hintText}</p>
         </div>
@@ -134,8 +134,7 @@ export function StudentLockScreen({
         <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-3 text-xs text-amber-800 flex items-start gap-2">
           <ShieldCheck className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
           <p className="leading-relaxed">
-            다른 친구가 뽑은 결과나 작성한 상장은 절대 보이지 않아요. 공용 태블릿에서는 볼일을 마친 뒤 꼭{' '}
-            <strong>[다음 친구에게 넘기기]</strong>를 눌러주세요!
+            다른 친구가 뽑은 결과나 작성한 상장은 절대 보이지 않아요. 본인 디벗에서 안심하고 참여해 주세요!
           </p>
         </div>
       </div>

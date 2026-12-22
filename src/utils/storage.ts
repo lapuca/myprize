@@ -1,6 +1,18 @@
 import confetti from 'canvas-confetti';
 import * as XLSX from 'xlsx';
-import { AppState, DEFAULT_STUDENTS, STORAGE_KEY } from '../types';
+import {
+  AppState,
+  DEFAULT_STUDENTS,
+  LEGACY_DEFAULT_STUDENTS,
+  STORAGE_KEY,
+} from '../types';
+
+function isLegacyDefaultList(list: string[]): boolean {
+  return (
+    list.length === LEGACY_DEFAULT_STUDENTS.length &&
+    list.every((name, idx) => name === LEGACY_DEFAULT_STUDENTS[idx])
+  );
+}
 
 export function createInitialState(): AppState {
   return {
@@ -17,22 +29,35 @@ export function loadState(): AppState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
+    const pins = parsed.pins && typeof parsed.pins === 'object' ? parsed.pins : {};
+    const assignments =
+      parsed.assignments && typeof parsed.assignments === 'object'
+        ? parsed.assignments
+        : {};
+    const awards =
+      parsed.awards && typeof parsed.awards === 'object' ? parsed.awards : {};
+    const hasActivity =
+      Object.keys(pins).length > 0 ||
+      Object.keys(assignments).length > 0 ||
+      Object.keys(awards).length > 0;
+    const savedStudents =
+      Array.isArray(parsed.students) && parsed.students.length >= 2
+        ? parsed.students
+        : null;
+    const students =
+      savedStudents && !(isLegacyDefaultList(savedStudents) && !hasActivity)
+        ? savedStudents
+        : [...DEFAULT_STUDENTS];
+
     return {
       teacherPassword:
         typeof parsed.teacherPassword === 'string' && parsed.teacherPassword
           ? parsed.teacherPassword
           : '1234',
-      students:
-        Array.isArray(parsed.students) && parsed.students.length >= 2
-          ? parsed.students
-          : [...DEFAULT_STUDENTS],
-      pins: parsed.pins && typeof parsed.pins === 'object' ? parsed.pins : {},
-      assignments:
-        parsed.assignments && typeof parsed.assignments === 'object'
-          ? parsed.assignments
-          : {},
-      awards:
-        parsed.awards && typeof parsed.awards === 'object' ? parsed.awards : {},
+      students,
+      pins,
+      assignments,
+      awards,
     };
   } catch (e) {
     console.error('상태 불러오기 오류:', e);

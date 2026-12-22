@@ -24,7 +24,7 @@ export interface ToastMessage {
   exiting?: boolean;
 }
 
-export const DEFAULT_STUDENTS: string[] = [
+export const LEGACY_DEFAULT_STUDENTS: string[] = [
   '김연재',
   '신은재',
   '신준우',
@@ -42,6 +42,10 @@ export const DEFAULT_STUDENTS: string[] = [
   '조아영',
   '함소민',
 ];
+
+export const DEFAULT_STUDENTS: string[] = Array.from({ length: 16 }, (_, i) =>
+  String(i + 1),
+);
 
 export const STORAGE_KEY = 'secret_award_lottery_v2';
 

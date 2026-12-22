@@ -97,7 +97,7 @@ export function TeacherDashboard({
             <TableProperties className="w-5 h-5 text-indigo-500" />
             <span>학생별 매칭 및 상장 현황</span>
           </h3>
-          <span className="text-xs text-slate-500 font-medium">학생 이름 순 정렬</span>
+          <span className="text-xs text-slate-500 font-medium">출석번호 순 정렬</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[780px]">

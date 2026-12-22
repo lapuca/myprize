@@ -56,11 +56,6 @@ export default function App() {
     setCurrentStudent(studentName);
   };
 
-  const handleLogoutAndPass = () => {
-    setCurrentStudent(null);
-    showToast('화면이 안전하게 잠겼어요! 다음 친구에게 넘겨주세요.', 'info');
-  };
-
   const handleAssignWinner = (drawer: string, winner: string) => {
     setAppState((prev) => ({
       ...prev,
@@ -224,7 +219,6 @@ export default function App() {
               currentStudent={currentStudent}
               onAssignWinner={handleAssignWinner}
               onSaveAward={handleSaveAward}
-              onLogout={handleLogoutAndPass}
               showToast={showToast}
             />
           )}
